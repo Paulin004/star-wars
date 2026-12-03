@@ -1,0 +1,52 @@
+== 24/11/2026 17:53:56
+removido 'jogo.cpp'
+removido 'logica.hpp'
+removido 'teste_logica.cpp'
+removido 'teste_logica.exe'
+== Compilar e testar
+
+Todos os testes passaram.
+codigo testes: 0
+== Compilando StarWars.exe (main.cpp inclui os .h)
+codigo compilacao: 0
+== Verificacao sem webcam (rodando de outra pasta, para provar que nao depende da pasta atual)
+Verificacao OK: imagens, classificador, 4 sons, menu, teste de deteccao, calibracao e partida renderizados.
+codigo verificar: 0
+== Fim
+== Empacotar
+DLLs: 150 | tamanho: 214M
+== Teste da pasta dist sem o MSYS2 no PATH
+Verificacao OK: imagens, classificador, 4 sons, menu, teste de deteccao, calibracao e partida renderizados.
+codigo verificar dist: 0
+== Pasta final:
+Anotacoes_Star_Wars.txt
+artes_originais/
+assets/
+Asteroide.h
+Colisao.h
+compilar_e_testar.bat
+Config.h
+config_vscode/
+Desenho.h
+Detector.h
+dist/
+empacotar.bat
+Explosao.h
+jogar.cmd
+Jogo.h
+Laser.h
+LEIAME.md
+main.cpp
+output/
+Partida.h
+Recorde.h
+recorde.txt
+reorganizar.bat
+reorganizar.sh
+scripts/
+Som.h
+Sprite.h
+StarWars.exe
+testes/
+UML.md
+versao_anterior/

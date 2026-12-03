@@ -1,0 +1,141 @@
+STAR WISE — ANOTAÇÕES DO PROJETO
+
+23/11/2026 — Ideia e regras iniciais
+
+Projeto universitário em C++.
+Pasta no computador: Downloads > Projeto 2 > Star Wise.
+
+O jogador controla uma nave na parte de baixo da tela. O fundo
+espacial fica parado e os asteroides vêm de cima em direção à nave.
+
+Controles pela webcam
+- Mover a cabeça para a esquerda ou para a direita desloca a nave
+  na mesma direção. A nave se move apenas na horizontal.
+- Abrir a boca faz a nave disparar o laser para cima.
+
+Regras
+- Quando o laser acerta um asteroide, ele some sem se dividir.
+- Cada asteroide destruído vale 1 ponto.
+- Se um asteroide encostar na nave, a partida termina.
+
+Referência visual
+- A imagem enviada serve de referência para o cenário espacial,
+  a posição da nave e a disposição da pontuação.
+- A regra combinada é fim de partida no primeiro impacto.
+  Cronômetro ainda não definido.
+
+Diário de desenvolvimento
+- 23/11/2026: ideia, controles e regras iniciais registrados.
+- Nas próximas entradas, anotar decisões, alterações e testes
+  com a data de cada etapa.
+23/11/2026 - Artes do jogo
+- Quatro imagens geradas com IA a partir da referência visual enviada por João Paulo.
+- Fundo fixo: céu azul-escuro e roxo com estrelas pequenas.
+- Nave: PNG transparente, casco creme, faixas vermelhas e cabine azul, apontada para cima.
+- Asteroide 1: PNG transparente, rocha magenta arredondada com crateras.
+- Asteroide 2: PNG transparente, rocha lilás alongada e pontuda.
+- As quatro artes foram entregues na conversa. A integração e o teste dentro do jogo estão pendentes.
+
+24/11/2026 - Nova versão do fundo espacial gerada com IA a pedido de João Paulo. O céu fixo em azul e roxo ganhou pontos de luz de tamanhos e brilhos variados. Arte entregue na conversa, ainda pendente de integração ao jogo.
+
+24/11/2026 - Regra permanente: usar o facedetect_simple.cpp da pasta faceDetect do professor como base da detecção facial no Star Wise. Identificar no código as adaptações do grupo e registrar mudanças e testes neste TXT.
+24/11/2026 - Primeira versão em C++ integrada com as quatro artes. O teste automático confirmou carregamento das imagens e do classificador, movimento lateral, disparo, ponto e colisão. A janela Star Wise abriu para teste. Calibração e resposta aos gestos na webcam aguardam teste do jogador.
+
+24/11/2026 - Avaliação independente (Claude)
+- O que foi feito: leitura destas anotações, do jogo.cpp, do UML.md e do facedetect_simple.cpp do professor. Compilação e teste no PC e uma partida ao vivo com o João. Nenhum arquivo do jogo foi alterado. Os scripts e o log ficaram em new-chat\avaliacao_claude.
+- Compilação (GCC 16.2.0 UCRT64, -Wall -Wextra): nenhum aviso. "StarWise.exe --testar" retornou 0.
+- Executado a partir de outra pasta, o mesmo teste falha: "PNG transparente ausente: nave". Imagens, classificador e recorde.txt usam caminhos relativos à pasta atual.
+- Partida ao vivo: a calibração levou cerca de 1 s. A nave seguiu a cabeça, o laser disparou sozinho e apareceu "NOVO RECORDE". Fim no primeiro impacto, com 26 pontos em cerca de 50 s. O recorde.txt passou de 6 para 26. Enter volta ao menu.
+- Detector: segue o facedetect_simple.cpp do professor (redução pela metade com INTER_LINEAR_EXACT, flip, equalizeHist, 1.3, 2 vizinhos, 40x40).
+- Diferenças em relação às regras: abrir a boca para atirar NÃO foi implementado (o laser dispara sozinho 5 vezes por segundo). O cronômetro continua indefinido. O jogo está em Documents\Codex\...\new-chat\Star_Wise, não em Downloads\projeto 2\Star Wise. O fundo novo de 24/11 ("Nebulosa sutil em azul e ameixa") não foi integrado.
+- Problemas: com o tiro automático, ficar embaixo de uma pedra sempre a destrói, então só batidas laterais (pedra fora da linha do laser) matam. Falta tensão no jogo. Só há um som (acerto), nada na explosão nem no fim. A pedra some sem animação. O menu é mínimo e o UML é parcial (falta Fase, executar, relações de Detector e Recorde). executar() concentra quase toda a lógica. Recorde::salvar lança exceção e fecha o jogo se não conseguir gravar.
+- Próximo passo sugerido: implementar o tiro ao abrir a boca (com calibração da boca fechada), adicionar sons de explosão e fim, animação de explosão, caminhos a partir da pasta do .exe, menu com teste de detecção, empacotamento e UML completo.
+
+24/11/2026 - Nova versão: asteroides com mecânicas, menu completo e pasta oficial (Claude)
+- Pedidos do João: manter o tiro automático sem parar e o controle só pelo lado da nave (cabeça). Ter asteroides retos e outros em zigue-zague, com mais mecânicas. Fazer as melhorias da avaliação. Mover tudo do jogo para Downloads\projeto 2\Star Wise.
+- Antes: um arquivo só (jogo.cpp), asteroides só retos, 1 som, menu Enter/Esc e caminhos dependentes da pasta atual. Ficava fácil: embaixo de uma pedra ela sempre era destruída.
+
+- O que foi feito:
+  - logica.hpp (novo): regras sem SDL/OpenCV. Partida, Asteroide, Laser, Explosao, Eventos, Recorde, mais a colisão por pixel com Mascara (canal alfa do PNG).
+  - Três tipos de asteroide:
+    - Reto (magenta): linha reta, 1 tiro, 1 ponto.
+    - Zigue-zague (lilás): x = xBase + amplitude*sen(2*pi*f*t + fase), amplitude 80-150 px, 0,45-0,85 Hz. 1 tiro, 2 pontos. Ele entra e sai da linha do laser.
+    - Resistente (vermelho, maior): 3 tiros, pisca ao ser atingido, mostra a vida em bolinhas, 3 pontos.
+    - Os tipos são liberados pela pontuação: só retos até 5 pontos, zigue-zague a partir de 5, resistente a partir de 15. Velocidade e frequência aumentam com os pontos.
+  - Tiro automático mantido (1 laser a cada 0,2 s). A nave só anda na horizontal, com suavização.
+  - Explosões animadas (fogo, onda de choque e pedaços). A nave explode na batida e só depois aparece a tela de fim.
+  - Sons:
+    - explosao.wav, fim.wav e recorde.wav, novos, sintetizados com numpy;
+    - acerto.wav, original, toca quando o resistente leva um tiro;
+    - todos tocados pelo áudio do SDL.
+  - Menu: Jogar, Testar detecção e Sair (setas e Enter), com legenda dos asteroides e recorde. Tela de fim com pontos, tempo, recorde, "NOVO RECORDE!" e Enter para jogar de novo. Cronômetro (TEMPO) no placar.
+  - Testar detecção: câmera espelhada em tela cheia e % da largura percorrida com o rosto detectado (requisito da área de jogo).
+  - Setas esquerda/direita controlam a nave quando usadas (teste e plano B sem webcam). Sem rosto e sem setas, a partida pausa.
+  - Caminhos a partir da pasta do .exe: o jogo abre de qualquer lugar. O recorde não fecha mais o jogo se não conseguir gravar.
+  - Detector mantido igual à base do professor (facedetect_simple.cpp: 0,5x com INTER_LINEAR_EXACT, flip, equalizeHist, 1.3, 2, 40x40). A adaptação do grupo é usar o maior rosto e o centro horizontal.
+  - teste_logica.cpp: 21 testes. UML.md completo, com algoritmos. LEIAME.md. compilar_e_testar.bat, empacotar.bat (dist\StarWise sem MSYS2, incluindo SDL3.dll) e jogar.cmd. config_vscode\ (copiar para .vscode; a ferramenta não grava em .vscode).
+
+- Mudança de pasta (mover_da_pasta_antiga.bat, log em scripts\log_mudanca.txt):
+  - Documents\Codex\2026-11-20\new-chat\Star_Wise: assets para assets\, acerto.wav para assets\sons\, recorde.txt para cá, primeira versão (jogo.cpp, UML.md, compilar.cmd, Jogar.cmd, StarWise.exe) para versao_anterior\.
+  - new-chat\Anotacoes_Star_Wise.txt para cá. Este é agora o arquivo oficial.
+  - Downloads\projeto 2\starwars (Nebulosa e asteroide2 original) e as imagens soltas em projeto 2 (nave e asteroide1 originais) para artes_originais\.
+  - As pastas Star_Wise e starwars ficaram vazias e foram removidas. Nada foi apagado: tudo foi movido.
+  - Observação: o ceu.png já era a versão de 24/11, com pontos de luz. A "Nebulosa sutil em azul e ameixa" é a base anterior, sem estrelas.
+
+- Verificação:
+  - compilar_e_testar.bat (GCC 16.2.0 UCRT64, -Wall -Wextra -O2): os 21 testes passaram, nenhum aviso. StarWise.exe --verificar retornou 0 rodando a partir de outra pasta.
+  - Simulação de 20 partidas: parado no meio sobrevive ~18 s em média. Um jogador perfeito que persegue os asteroides passa de 80 s.
+  - Primeira compilação: falhou ('boundingRect' is not a member of 'cv'). No OpenCV 5 ele fica em opencv2/geometry/2d.hpp. Corrigido com o include e -lopencv_geometry.
+  - Teste ao vivo com o João: calibração, nave seguindo a cabeça, asteroides retos, zigue-zague e resistentes (vida em bolinhas), explosões, pausa ao sair da câmera e partida completa com 58 pontos em 0:40 ("NOVO RECORDE!", recorde.txt = 58). Também testados o menu com os ícones, Testar detecção e as setas do teclado.
+  - empacotar.bat: 150 DLLs, 214 MB. dist\StarWise\StarWise.exe --verificar retornou 0 com o PATH só do Windows.
+
+- Pendente:
+  - Copiar config_vscode\* para .vscode\.
+  - Ajustar a dificuldade se o João achar fácil ou difícil. Fica em logica.hpp: velocidades em criar(), intervalo em avancar() e limites em sortearTipo().
+  - O arquivo mover_da_pasta_antiga.bat já foi usado. Rodar de novo não faz nada, e ele pode ser apagado.
+
+24/11/2026 - Jogo renomeado para Star Wars e controle pelo teclado removido (Claude)
+- Pedidos do João: tirar a função do teclado (setas esquerda/direita como plano B) e mudar o nome do jogo para Star Wars. As outras opções de redução (modo --verificar, asteroide resistente, explosão animada, textos menores) continuam em análise.
+- Antes: as setas moviam a nave e pulavam a calibração. O nome era Star Wise.
+- O que foi feito:
+  - jogo.cpp: removidos alvoTeclado, tempoTeclado, teclado(), usandoTeclado(), a dica "(sem webcam: use as setas...)" e a leitura das setas no laço principal. A nave é controlada só pela cabeça, e sem rosto a partida pausa. As setas cima/baixo continuam só no menu.
+  - Nome "Star Wars" no título da janela, no menu, no placar, na caixa de erro, nos comentários, no UML.md e no LEIAME.md (sem a linha do teclado). Executável: StarWars.exe. Pasta de entrega: dist\StarWars.
+  - O João já tinha renomeado a pasta para "star wars". Os arquivos atualizados foram parar numa pasta "Star Wise" nova por engano, e o script renomear_para_star_wars os levou para "star wars" e removeu a duplicata.
+  - Anotacoes_Star_Wise.txt passou a se chamar Anotacoes_Star_Wars.txt.
+  - Apagados os arquivos gerados com o nome antigo (StarWise.exe e dist\StarWise, recriados como StarWars) e o mover_da_pasta_antiga.bat/.sh, que já tinham sido usados. A cópia em versao_anterior\StarWise.exe foi mantida como histórico.
+- Verificação (scripts\log_renomear.txt): os 21 testes passaram. StarWars.exe compilou sem avisos e --verificar retornou 0. dist\StarWars tem 150 DLLs e 214 MB, e --verificar retornou 0 sem o MSYS2 no PATH. O jogo abriu mostrando "STAR WARS" no título e no menu.
+- Observação: "Star Wars" é marca registrada da Lucasfilm/Disney. Para trabalho acadêmico não há problema, mas o jogo não deve ser publicado ou distribuído com esse nome.
+- Pendente: o João decidir sobre as outras reduções de código e sobre a divisão em um arquivo .h por classe.
+
+24/11/2026 - Código dividido em main.cpp + um arquivo .h por classe (Claude)
+- Pedido do João: abrir a pasta no VS Code e ver tudo organizado, com o arquivo .cpp e os arquivos .h.
+- Antes: jogo.cpp (496 linhas, câmera, desenho, som e telas) e logica.hpp (238 linhas, regras), mais teste_logica.cpp na raiz.
+- Depois (o código é o mesmo, só dividido; nenhuma regra mudou):
+  - main.cpp: janela, webcam e laço principal.
+  - Jogo.h: classe Jogo (menu, fases, telas).
+  - Partida.h: classe Partida (regras) e struct Eventos.
+  - Asteroide.h: Asteroide e TipoAsteroide.
+  - Laser.h: Laser.
+  - Explosao.h: Explosao.
+  - Colisao.h: Mascara, Retangulo, colidem() e tocaRetangulo().
+  - Recorde.h: Recorde.
+  - Detector.h: Detector (base do professor).
+  - Sprite.h: Sprite.
+  - Som.h: Som.
+  - Desenho.h: cores, texto(), painel() e relogio().
+  - Config.h: constantes.
+  - testes\teste_logica.cpp: os 21 testes, agora numa pasta própria.
+  - Scripts, config_vscode\tasks.json (compila main.cpp; testes rodam em testes\), UML.md (tabela "Onde está cada classe") e LEIAME.md atualizados.
+  - Os arquivos antigos jogo.cpp, logica.hpp, teste_logica.cpp e teste_logica.exe foram apagados pelo reorganizar.bat (o conteúdo está nos arquivos novos).
+- Verificação (scripts\log_reorganizar.txt): os 21 testes passaram, StarWars.exe compilou sem avisos e --verificar retornou 0. dist\StarWars foi recriada (150 DLLs, 214 MB) e --verificar retornou 0 sem o MSYS2 no PATH.
+- Pendente: o João precisa renomear a pasta config_vscode para .vscode (ou copiar os 2 arquivos para .vscode). Sem isso, o VS Code sublinha os #include do OpenCV e do SDL de vermelho, embora o jogo compile normalmente. A pasta output\ está vazia e não foi criada por este projeto.
+
+24/11/2026 - Cópia de apresentação e "using namespace std;" (Claude)
+- Cópia para a sala: o João pediu uma cópia limpa de projeto 2, sem mexer no original. Foi criada Downloads\projeto 2 - apresentacao com:
+  - star wars\: main.cpp, os 12 .h, assets\, StarWars.exe, jogar.cmd, UML.md, config_vscode\ e recorde.txt zerado. É para abrir no notebook, que tem o MSYS2.
+  - StarWars_qualquer_PC\: cópia de dist\StarWars (exe + 150 DLLs + assets) com recorde zerado. É para levar no pendrive e roda sem MSYS2.
+  - Ficaram de fora testes, scripts, logs, artes_originais, versao_anterior, output, Anotacoes, LEIAME e faceDetect.
+  - Testado: as duas versões passaram no --verificar, e a do pendrive com o PATH só do Windows. Script e log em Documents\Codex\2026-11-20\new-chat\avaliacao_claude\criar_copia_apresentacao.*.
+- using namespace std: a pedido do João, todos os "std::" foram removidos. "using namespace std;" foi colocado logo depois dos #include em main.cpp, Asteroide.h, Colisao.h, Desenho.h, Detector.h, Jogo.h, Partida.h, Recorde.h, Som.h, Sprite.h e testes\teste_logica.cpp. Config.h, Laser.h e Explosao.h não usam nada do std e não mudaram. Os nomes do OpenCV continuam com "cv::", para mostrar o que vem da biblioteca.
+- Verificação (log_atualizar_std.txt): os 21 testes passaram, a compilação não deu avisos e o --verificar retornou 0. dist recriada e testada sem MSYS2.
+- A cópia de apresentação recebeu os mesmos main.cpp, .h e StarWars.exe, e o StarWars.exe do pendrive também foi atualizado. As duas foram testadas, e o recorde continua 0 nas duas.
