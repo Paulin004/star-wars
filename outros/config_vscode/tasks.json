@@ -1,0 +1,37 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Compilar Star Wars",
+      "type": "process",
+      "command": "C:/msys64/ucrt64/bin/g++.exe",
+      "args": [
+        "-std=c++17", "-O2", "-Wall", "-Wextra",
+        "-IC:/msys64/ucrt64/include/opencv5", "-IC:/msys64/ucrt64/include",
+        "${workspaceFolder}/main/main.cpp",
+        "-LC:/msys64/ucrt64/lib",
+        "-lopencv_xobjdetect", "-lopencv_videoio", "-lopencv_imgcodecs", "-lopencv_geometry", "-lopencv_imgproc", "-lopencv_core", "-lSDL2",
+        "-o", "${workspaceFolder}/StarWars.exe"
+      ],
+      "options": { "env": { "PATH": "C:/msys64/ucrt64/bin;${env:PATH}" } },
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Jogar Star Wars",
+      "type": "process",
+      "command": "${workspaceFolder}/StarWars.exe",
+      "dependsOn": "Compilar Star Wars",
+      "options": { "env": { "PATH": "C:/msys64/ucrt64/bin;${env:PATH}" } },
+      "problemMatcher": []
+    },
+    {
+      "label": "Testar logica",
+      "type": "shell",
+      "command": "C:/msys64/ucrt64/bin/g++.exe -std=c++17 -Wall -Wextra teste_logica.cpp -o teste_logica.exe; ./teste_logica.exe",
+      "options": { "env": { "PATH": "C:/msys64/ucrt64/bin;${env:PATH}" }, "cwd": "${workspaceFolder}/outros/testes" },
+      "group": "test",
+      "problemMatcher": ["$gcc"]
+    }
+  ]
+}
